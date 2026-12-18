@@ -13,12 +13,13 @@
  *
  * El servidor Flask envia un POST JSON con:
  * {
- *   "action": "create" | "update" | "delete" | "set_logo",
+ *   "action": "create" | "update" | "delete" | "set_logo" | "set_hero_background",
  *   "row_index": <numero de fila en la hoja, para update o delete>,
  *   "logo_url": <URL de Cloudinary, para set_logo>,
+ *   "hero_background_url": <URL de Cloudinary, para set_hero_background>,
  *   "actividad": { actividad, descripcion, actividad_en, descripcion_en, duracion, horarios_disponibles, precio, imagen_url, imagenes, activa }
  * }
- * GET devuelve el logo publico guardado en la hoja Configuracion.
+ * GET devuelve la configuracion visual guardada en la hoja Configuracion.
  */
 
 const SHEET_NAME = "Hoja 1"; // Cambiar si tu pestana tiene otro nombre
@@ -42,7 +43,7 @@ function doGet() {
   try {
     var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(CONFIG_SHEET_NAME);
     if (!sheet || sheet.getLastRow() < 2) {
-      return jsonResponse({ ok: true, logo_url: "" });
+      return jsonResponse({ ok: true, logo_url: "", hero_background_url: "" });
     }
 
     var lastColumn = sheet.getLastColumn();
@@ -54,12 +55,15 @@ function doGet() {
       return jsonResponse({ ok: false, error: "La hoja Configuracion debe tener encabezados key y value" });
     }
 
+    var config = { logo_url: "", hero_background_url: "" };
     for (var row = 2; row <= sheet.getLastRow(); row++) {
-      if (String(sheet.getRange(row, keyColumn).getValue()).trim().toLowerCase() === "logo_url") {
-        return jsonResponse({ ok: true, logo_url: String(sheet.getRange(row, valueColumn).getValue() || "").trim() });
+      var key = String(sheet.getRange(row, keyColumn).getValue()).trim().toLowerCase();
+      if (Object.prototype.hasOwnProperty.call(config, key)) {
+        config[key] = String(sheet.getRange(row, valueColumn).getValue() || "").trim();
       }
     }
-    return jsonResponse({ ok: true, logo_url: "" });
+    config.ok = true;
+    return jsonResponse(config);
   } catch (err) {
     return jsonResponse({ ok: false, error: String(err) });
   }
@@ -78,7 +82,15 @@ function doPost(e) {
       if (logoUrl && !/^https?:\/\//i.test(logoUrl)) {
         return jsonResponse({ ok: false, error: "logo_url invalida" });
       }
-      return saveSiteLogo(ss, logoUrl);
+      return saveSiteSetting(ss, "logo_url", logoUrl, "set_logo");
+    }
+
+    if (action === "set_hero_background") {
+      var backgroundUrl = String(body.hero_background_url || "").trim();
+      if (backgroundUrl && !/^https?:\/\//i.test(backgroundUrl)) {
+        return jsonResponse({ ok: false, error: "hero_background_url invalida" });
+      }
+      return saveSiteSetting(ss, "hero_background_url", backgroundUrl, "set_hero_background");
     }
 
     var sheet = ss.getSheetByName(SHEET_NAME) || ss.getSheets()[0];
@@ -123,7 +135,7 @@ function doPost(e) {
   }
 }
 
-function saveSiteLogo(ss, logoUrl) {
+function saveSiteSetting(ss, key, value, action) {
   var sheet = ss.getSheetByName(CONFIG_SHEET_NAME) || ss.insertSheet(CONFIG_SHEET_NAME);
   if (sheet.getLastRow() === 0) {
     sheet.appendRow(["key", "value"]);
@@ -140,18 +152,18 @@ function saveSiteLogo(ss, logoUrl) {
 
   var lastRow = sheet.getLastRow();
   for (var row = 2; row <= lastRow; row++) {
-    if (String(sheet.getRange(row, keyColumn).getValue()).trim().toLowerCase() === "logo_url") {
-      sheet.getRange(row, valueColumn).setValue(logoUrl);
-      return jsonResponse({ ok: true, action: "set_logo" });
+    if (String(sheet.getRange(row, keyColumn).getValue()).trim().toLowerCase() === key) {
+      sheet.getRange(row, valueColumn).setValue(value);
+      return jsonResponse({ ok: true, action: action });
     }
   }
 
   var newRow = [];
   for (var column = 0; column < lastColumn; column++) newRow.push("");
-  newRow[keyColumn - 1] = "logo_url";
-  newRow[valueColumn - 1] = logoUrl;
+  newRow[keyColumn - 1] = key;
+  newRow[valueColumn - 1] = value;
   sheet.appendRow(newRow);
-  return jsonResponse({ ok: true, action: "set_logo" });
+  return jsonResponse({ ok: true, action: action });
 }
 
 function ensureHeaders(sheet) {

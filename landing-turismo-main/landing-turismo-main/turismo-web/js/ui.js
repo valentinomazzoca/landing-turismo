@@ -44,6 +44,11 @@ function renderCatalog(container, activities, lang, onSelect) {
 
 function openModal(activity, lang) {
   const modal = document.getElementById("modal");
+  const dateInput = modal.querySelector("#booking-date");
+  const today = new Date();
+  dateInput.min = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`;
+  dateInput.value = "";
+  modal.querySelector('label[for="booking-date"]').textContent = t(lang, "select_date");
   const name = getLocalized(activity, "actividad", lang);
   const desc = getLocalized(activity, "descripcion", lang);
   const images = getActivityImages(activity);
@@ -148,6 +153,7 @@ function updateBooking(modal) {
   const activity = modal._activity;
   if (!activity) return;
   const lang = modal._lang || "es";
+  const fecha = modal.querySelector("#booking-date").value;
   const horario = modal.querySelector("#schedule-select").value;
   const peopleRaw = modal.querySelector("#people-select").value;
   const esGrupo = peopleRaw === "grupo";
@@ -161,14 +167,15 @@ function updateBooking(modal) {
   }
 
   const waBtn = modal.querySelector("#btn-whatsapp");
-  const ready = Boolean(horario) && (esGrupo || personas >= 1);
+  const ready = (!fecha || fecha >= modal.querySelector("#booking-date").min) &&
+    Boolean(horario) && (esGrupo || personas >= 1);
 
   if (ready) {
     const name = getLocalized(activity, "actividad", lang);
     // lazy import workaround not needed; we pass data back via event/callback in app
     waBtn.classList.remove("is-disabled");
     waBtn.dataset.ready = "true";
-    waBtn._booking = { actividad: name, horario, personas, precio: activity.precio, idioma: lang };
+    waBtn._booking = { actividad: name, fecha, horario, personas, precio: activity.precio, idioma: lang };
   } else {
     waBtn.classList.add("is-disabled");
     waBtn.dataset.ready = "false";

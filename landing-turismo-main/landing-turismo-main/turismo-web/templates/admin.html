@@ -159,7 +159,12 @@
       width: 180px; height: 72px; padding: 8px; object-fit: contain;
       border: 1px solid #dbe8e4; border-radius: 10px; background: #f7fbfa;
     }
+    .site-background-preview {
+      width: min(100%, 520px); height: 120px; object-fit: cover;
+      border: 1px solid #dbe8e4; border-radius: 10px; background: #f7fbfa;
+    }
     .site-logo-preview[hidden] { display: none; }
+    .site-background-preview[hidden] { display: none; }
     .logo-empty { color: var(--muted); font-size: 13px; }
     .logo-empty[hidden] { display: none; }
     .branding-card .help { margin-bottom: 0; }
@@ -236,6 +241,22 @@
           </div>
         </div>
         <div id="logo-msg" class="msg hidden" aria-live="polite"></div>
+        <p class="help">La imagen se sube a Cloudinary y su URL se guarda en la configuración compartida del sitio.</p>
+      </section>
+
+      <section class="card branding-card" aria-labelledby="background-heading">
+        <h3 id="background-heading">Fondo principal</h3>
+        <p class="help">Elegí la imagen que aparece detrás del título en la portada.</p>
+        <div class="branding-controls">
+          <img id="site-background-preview" class="site-background-preview" alt="Vista previa del fondo principal" hidden>
+          <span id="background-empty" class="logo-empty">Todavía no hay un fondo personalizado. Se usa la imagen predeterminada.</span>
+          <div class="toolbar">
+            <button id="btn-background-upload" class="btn btn-secondary btn-sm" type="button">Subir fondo</button>
+            <button id="btn-background-clear" class="btn btn-ghost btn-sm" type="button">Usar predeterminado</button>
+            <button id="btn-background-save" class="btn btn-primary btn-sm" type="button">Guardar fondo</button>
+          </div>
+        </div>
+        <div id="background-msg" class="msg hidden" aria-live="polite"></div>
         <p class="help">La imagen se sube a Cloudinary y su URL se guarda en la configuración compartida del sitio.</p>
       </section>
 
@@ -357,6 +378,7 @@
     let activities = [];
     let activityImages = [];
     let siteLogoUrl = "";
+    let heroBackgroundUrl = "";
 
     // Elementos
     const loginView = document.getElementById("login-view");
@@ -373,6 +395,9 @@
     const logoPreview = document.getElementById("site-logo-preview");
     const logoEmpty = document.getElementById("logo-empty");
     const logoMsg = document.getElementById("logo-msg");
+    const backgroundPreview = document.getElementById("site-background-preview");
+    const backgroundEmpty = document.getElementById("background-empty");
+    const backgroundMsg = document.getElementById("background-msg");
 
     // ---------- Utilidades ----------
     function esc(str) {
@@ -408,6 +433,41 @@
       return url;
     }
 
+    function createBrandingUploadWidget(folder, label, messageElement, onSuccess) {
+      if (!window.cloudinary) {
+        showMsg(messageElement, "No se pudo cargar el widget de Cloudinary.", "error");
+        return null;
+      }
+      if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
+        showMsg(messageElement, "Falta configurar Cloudinary en el servidor.", "error");
+        return null;
+      }
+
+      return window.cloudinary.createUploadWidget(
+        {
+          cloudName: CLOUDINARY_CLOUD_NAME,
+          uploadPreset: CLOUDINARY_UPLOAD_PRESET,
+          sources: ["local", "camera", "url"],
+          multiple: false,
+          maxFiles: 1,
+          clientAllowedFormats: ["jpg", "jpeg", "png", "webp", "heic"],
+          maxFileSize: 10000000,
+          folder: folder,
+          language: "es",
+        },
+        (error, result) => {
+          if (error) {
+            console.error(`Cloudinary ${label} upload error:`, error);
+            showMsg(messageElement, `Error al subir ${label}: ` + (error.message || "revisa la configuracion de Cloudinary"), "error");
+            return;
+          }
+          if (result && result.event === "success" && result.info && result.info.secure_url) {
+            onSuccess(toWebpUrl(result.info.secure_url));
+          }
+        }
+      );
+    }
+
     function placeholderImg(name) {
       const safe = (name || "Actividad").slice(0, 30);
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300">
@@ -431,15 +491,18 @@
       loginView.classList.add("hidden");
       panelView.classList.remove("hidden");
       document.getElementById("btn-logout").classList.remove("hidden");
-      await Promise.all([loadActivities(), loadSiteLogo()]);
+      await Promise.all([loadActivities(), loadSiteSettings()]);
     });
 
     document.getElementById("btn-logout").addEventListener("click", () => {
       adminPassword = "";
       activities = [];
       siteLogoUrl = "";
+      heroBackgroundUrl = "";
       renderLogoPreview();
+      renderBackgroundPreview();
       hideMsg(logoMsg);
+      hideMsg(backgroundMsg);
       panelView.classList.add("hidden");
       loginView.classList.remove("hidden");
       document.getElementById("btn-logout").classList.add("hidden");
@@ -465,56 +528,49 @@
       };
     }
 
-    async function loadSiteLogo() {
+    async function loadSiteSettings() {
       try {
         const res = await fetch("/api/logo", { cache: "no-store" });
         const data = await res.json();
         if (!res.ok || !data.ok) throw new Error(data.error || "No se pudo leer la configuracion del sitio.");
         siteLogoUrl = (data.logo_url || "").trim();
+        heroBackgroundUrl = (data.hero_background_url || "").trim();
         renderLogoPreview();
+        renderBackgroundPreview();
         if (!siteLogoUrl) hideMsg(logoMsg);
+        if (!heroBackgroundUrl) hideMsg(backgroundMsg);
       } catch (err) {
         console.error(err);
-        showMsg(logoMsg, "No se pudo cargar el logo guardado: " + (err.message || err), "error");
+        showMsg(logoMsg, "No se pudo cargar la configuracion visual guardada: " + (err.message || err), "error");
       }
+    }
+
+    function renderBackgroundPreview() {
+      if (!heroBackgroundUrl) {
+        backgroundPreview.removeAttribute("src");
+        backgroundPreview.hidden = true;
+        backgroundEmpty.hidden = false;
+        return;
+      }
+      backgroundPreview.src = heroBackgroundUrl;
+      backgroundPreview.hidden = false;
+      backgroundEmpty.hidden = true;
+      backgroundPreview.onerror = () => {
+        backgroundPreview.hidden = true;
+        backgroundEmpty.hidden = false;
+        showMsg(backgroundMsg, "No se pudo cargar la imagen del fondo principal.", "error");
+      };
     }
 
     let logoCloudinaryWidget = null;
     function getLogoCloudinaryWidget() {
-      if (logoCloudinaryWidget) return logoCloudinaryWidget;
-      if (!window.cloudinary) {
-        showMsg(logoMsg, "No se pudo cargar el widget de Cloudinary.", "error");
-        return null;
+      if (!logoCloudinaryWidget) {
+        logoCloudinaryWidget = createBrandingUploadWidget("turismo/logo", "el logo", logoMsg, (url) => {
+          siteLogoUrl = url;
+          renderLogoPreview();
+          showMsg(logoMsg, "Logo cargado. Presiona Guardar logo para publicarlo.", "ok");
+        });
       }
-      if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
-        showMsg(logoMsg, "Falta configurar Cloudinary en el servidor.", "error");
-        return null;
-      }
-      logoCloudinaryWidget = window.cloudinary.createUploadWidget(
-        {
-          cloudName: CLOUDINARY_CLOUD_NAME,
-          uploadPreset: CLOUDINARY_UPLOAD_PRESET,
-          sources: ["local", "camera", "url"],
-          multiple: false,
-          maxFiles: 1,
-          clientAllowedFormats: ["jpg", "jpeg", "png", "webp", "heic"],
-          maxFileSize: 10000000,
-          folder: "turismo/logo",
-          language: "es",
-        },
-        (error, result) => {
-          if (error) {
-            console.error("Cloudinary logo upload error:", error);
-            showMsg(logoMsg, "Error al subir el logo: " + (error.message || "revisa la configuracion de Cloudinary"), "error");
-            return;
-          }
-          if (result && result.event === "success" && result.info && result.info.secure_url) {
-            siteLogoUrl = toWebpUrl(result.info.secure_url);
-            renderLogoPreview();
-            showMsg(logoMsg, "Logo cargado. Presiona Guardar logo para publicarlo.", "ok");
-          }
-        }
-      );
       return logoCloudinaryWidget;
     }
 
@@ -549,6 +605,61 @@
       } finally {
         button.disabled = false;
         button.textContent = "Guardar logo";
+      }
+    });
+
+    let backgroundCloudinaryWidget = null;
+    function getBackgroundCloudinaryWidget() {
+      if (!backgroundCloudinaryWidget) {
+        backgroundCloudinaryWidget = createBrandingUploadWidget(
+          "turismo/fondo-principal",
+          "el fondo",
+          backgroundMsg,
+          (url) => {
+            heroBackgroundUrl = url;
+            renderBackgroundPreview();
+            showMsg(backgroundMsg, "Fondo cargado. Presiona Guardar fondo para publicarlo.", "ok");
+          }
+        );
+      }
+      return backgroundCloudinaryWidget;
+    }
+
+    document.getElementById("btn-background-upload").addEventListener("click", () => {
+      hideMsg(backgroundMsg);
+      const widget = getBackgroundCloudinaryWidget();
+      if (widget) widget.open();
+    });
+
+    document.getElementById("btn-background-clear").addEventListener("click", () => {
+      heroBackgroundUrl = "";
+      renderBackgroundPreview();
+      showMsg(backgroundMsg, "Se usara el fondo predeterminado al guardar el cambio.", "info");
+    });
+
+    document.getElementById("btn-background-save").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.textContent = "Guardando...";
+      try {
+        const res = await fetch("/api/guardar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            password: adminPassword,
+            action: "set_hero_background",
+            hero_background_url: heroBackgroundUrl,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "No se pudo guardar el fondo.");
+        showMsg(backgroundMsg, "Fondo guardado correctamente.", "ok");
+      } catch (err) {
+        console.error(err);
+        showMsg(backgroundMsg, "Error al guardar el fondo: " + (err.message || err), "error");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Guardar fondo";
       }
     });
 

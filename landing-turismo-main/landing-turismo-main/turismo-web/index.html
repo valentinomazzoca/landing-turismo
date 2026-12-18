@@ -37,7 +37,7 @@
     <div class="container hero-content">
       <p class="eyebrow">Experiencias &bull; Naturaleza &bull; Aventura</p>
       <h1 class="hero-title" data-i18n="hero_title">Descubrí experiencias inolvidables</h1>
-      <p class="hero-subtitle" data-i18n="hero_subtitle">Elegí tu actividad, seleccioná un horario y consultanos por WhatsApp.</p>
+      <p class="hero-subtitle" data-i18n="hero_subtitle">Elegí tu actividad, seleccioná fecha y horario, y consultanos por WhatsApp.</p>
       <a class="btn-primary" href="#actividades">
         <span data-i18n="catalog_title">Nuestras actividades</span>
         <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5v14m-6-6 6 6 6-6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
@@ -100,6 +100,11 @@
           <p class="modal-desc" id="modal-desc"></p>
 
           <div class="booking-box">
+            <div class="field">
+              <label class="field-label" for="booking-date">Elegí una fecha</label>
+              <input id="booking-date" class="field-input" type="date">
+            </div>
+
             <div class="field">
               <label class="field-label" for="schedule-select">Elegí un horario</label>
               <div class="select-wrap" id="schedule-wrap">

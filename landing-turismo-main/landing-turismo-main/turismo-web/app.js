@@ -62,6 +62,21 @@ async function loadSiteLogo(brandName) {
     const data = await res.json();
     if (!res.ok || !data.ok) throw new Error(data.error || "No se pudo cargar la configuración del sitio.");
     const logoUrl = (data.logo_url || "").trim();
+    const backgroundUrl = (data.hero_background_url || "").trim();
+    if (backgroundUrl) {
+      try {
+        const parsedBackgroundUrl = new URL(backgroundUrl);
+        if (!["http:", "https:"].includes(parsedBackgroundUrl.protocol)) {
+          throw new Error("La URL del fondo principal debe comenzar con http:// o https://");
+        }
+        document.querySelector(".hero-bg").style.setProperty(
+          "--hero-background-image",
+          `url("${parsedBackgroundUrl.href}")`
+        );
+      } catch (error) {
+        console.error("No se pudo cargar el fondo principal:", error);
+      }
+    }
     if (!logoUrl) return;
 
     const logo = document.getElementById("site-logo");
@@ -81,7 +96,7 @@ async function loadSiteLogo(brandName) {
       name.hidden = false;
     };
   } catch (error) {
-    console.error("Error cargando el logo del sitio:", error);
+    console.error("Error cargando la configuración visual del sitio:", error);
   }
 }
 
@@ -178,6 +193,7 @@ function setupModal() {
   };
 
   // Cambios de selección
+  modal.querySelector("#booking-date").addEventListener("change", syncWhatsAppLink);
   modal.querySelector("#schedule-select").addEventListener("change", syncWhatsAppLink);
   modal.querySelector("#people-select").addEventListener("change", syncWhatsAppLink);
 

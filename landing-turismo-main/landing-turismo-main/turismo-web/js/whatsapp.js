@@ -2,21 +2,31 @@
  * Arma el link de WhatsApp con el mensaje de consulta.
  * @param {object} params
  * @param {string} params.actividad
+ * @param {string} [params.fecha] - fecha en formato YYYY-MM-DD
  * @param {string} params.horario
  * @param {number|string} params.personas - número o "grupo"
  * @param {number} params.precio - precio por persona
  * @param {string} params.idioma - "es" | "en"
  */
-function buildWhatsAppLink({ actividad, horario, personas, precio, idioma = "es" }) {
+function buildWhatsAppLink({ actividad, fecha, horario, personas, precio, idioma = "es" }) {
   const number = String(WHATSAPP_NUMBER || "").replace(/\D/g, "");
   const esGrupo = personas === "grupo";
   const total = esGrupo ? null : Number(precio) * Number(personas);
+  const fechaFormateada = fecha
+    ? new Intl.DateTimeFormat(idioma === "en" ? "en-US" : "es-AR", {
+        day: "2-digit",
+        month: "2-digit",
+        year: "numeric",
+        timeZone: "UTC",
+      }).format(new Date(`${fecha}T00:00:00Z`))
+    : idioma === "en" ? "To be confirmed" : "A confirmar";
 
   const lineas =
     idioma === "en"
       ? [
           "Hi! I'd like to inquire about:",
           `Activity: ${actividad}`,
+          `Date: ${fechaFormateada}`,
           `Time: ${horario}`,
           `People: ${esGrupo ? "Special group (25+)" : personas}`,
           `Price per person: $${formatPrice(precio)}`,
@@ -25,6 +35,7 @@ function buildWhatsAppLink({ actividad, horario, personas, precio, idioma = "es"
       : [
           "Hola! Quiero consultar por:",
           `Actividad: ${actividad}`,
+          `Fecha: ${fechaFormateada}`,
           `Horario: ${horario}`,
           `Personas: ${esGrupo ? "Grupo especial (25+)" : personas}`,
           `Precio por persona: $${formatPrice(precio)}`,

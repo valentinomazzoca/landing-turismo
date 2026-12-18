@@ -1,7 +1,7 @@
 const STRINGS = {
   es: {
     hero_title: "Descubrí experiencias inolvidables",
-    hero_subtitle: "Elegí tu actividad, seleccioná un horario y consultanos por WhatsApp.",
+    hero_subtitle: "Elegí tu actividad, seleccioná fecha y horario, y consultanos por WhatsApp.",
     catalog_title: "Nuestras actividades",
     catalog_empty: "No hay actividades disponibles por el momento.",
     loading: "Cargando actividades...",
@@ -10,6 +10,7 @@ const STRINGS = {
     from: "Desde",
     per_person: "por persona",
     view_details: "Ver detalles",
+    select_date: "Elegí una fecha (opcional)",
     select_schedule: "Elegí un horario",
     select_people: "Cantidad de personas",
     people: "personas",
@@ -28,7 +29,7 @@ const STRINGS = {
   },
   en: {
     hero_title: "Discover unforgettable experiences",
-    hero_subtitle: "Pick your activity, choose a time, and contact us on WhatsApp.",
+    hero_subtitle: "Pick your activity, choose a date and time, and contact us on WhatsApp.",
     catalog_title: "Our activities",
     catalog_empty: "No activities available at the moment.",
     loading: "Loading activities...",
@@ -37,6 +38,7 @@ const STRINGS = {
     from: "From",
     per_person: "per person",
     view_details: "View details",
+    select_date: "Choose a date (optional)",
     select_schedule: "Choose a time",
     select_people: "Number of people",
     people: "people",

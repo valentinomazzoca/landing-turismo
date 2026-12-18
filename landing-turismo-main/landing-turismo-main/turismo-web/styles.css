@@ -204,7 +204,7 @@ p, h1, h2, h3, h4, h5, h6 {
   inset: 0;
   background:
     linear-gradient(120deg, rgba(15, 50, 48, 0.82) 0%, rgba(15, 50, 48, 0.45) 55%, rgba(15, 50, 48, 0.25) 100%),
-    url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+    var(--hero-background-image, url('https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=1600&q=80')) center/cover no-repeat;
   transform: scale(1.01);
 }
 
@@ -625,6 +625,13 @@ p, h1, h2, h3, h4, h5, h6 {
   outline: none;
   border-color: var(--color-primary);
   box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.08);
+}
+
+.field-input[type="date"] {
+  padding-right: 14px;
+  appearance: auto;
+  -webkit-appearance: auto;
+  background-image: none;
 }
 
 .total-row {

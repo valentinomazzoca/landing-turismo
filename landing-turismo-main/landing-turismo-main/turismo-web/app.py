@@ -107,7 +107,10 @@ def api_logo():
         logo_url = result.get("logo_url", "")
         if not isinstance(logo_url, str):
             return jsonify({"ok": False, "error": "La URL del logo guardada no es valida."}), 502
-        return jsonify({"ok": True, "logo_url": logo_url})
+        hero_background_url = result.get("hero_background_url", "")
+        if not isinstance(hero_background_url, str):
+            return jsonify({"ok": False, "error": "La URL del fondo principal guardada no es valida."}), 502
+        return jsonify({"ok": True, "logo_url": logo_url, "hero_background_url": hero_background_url})
     except HTTPError as e:
         if e.code == 401:
             return jsonify(
@@ -142,11 +145,12 @@ def api_guardar():
         "row_index": data.get("row_index"),
         "actividad": data.get("actividad") or {},
         "logo_url": data.get("logo_url", ""),
+        "hero_background_url": data.get("hero_background_url", ""),
     }
 
     # Validacion minima
     act = payload["actividad"]
-    if payload["action"] not in ("create", "update", "delete", "set_logo"):
+    if payload["action"] not in ("create", "update", "delete", "set_logo", "set_hero_background"):
         return jsonify({"ok": False, "error": "Accion invalida."}), 400
     if payload["action"] in ("create", "update") and not act.get("actividad"):
         return jsonify({"ok": False, "error": "El nombre de la actividad es obligatorio."}), 400
@@ -156,6 +160,12 @@ def api_guardar():
         payload["logo_url"] = payload["logo_url"].strip()
         if payload["logo_url"] and not payload["logo_url"].lower().startswith(("http://", "https://")):
             return jsonify({"ok": False, "error": "La URL del logo debe comenzar con http:// o https://."}), 400
+    if payload["action"] == "set_hero_background":
+        if not isinstance(payload["hero_background_url"], str):
+            return jsonify({"ok": False, "error": "La URL del fondo principal debe ser texto."}), 400
+        payload["hero_background_url"] = payload["hero_background_url"].strip()
+        if payload["hero_background_url"] and not payload["hero_background_url"].lower().startswith(("http://", "https://")):
+            return jsonify({"ok": False, "error": "La URL del fondo principal debe comenzar con http:// o https://."}), 400
     if payload["action"] in ("update", "delete"):
         row_index = payload["row_index"]
         if not isinstance(row_index, int) or isinstance(row_index, bool) or row_index < 2:
