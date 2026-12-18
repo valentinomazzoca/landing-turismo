@@ -5,11 +5,13 @@ import json
 from urllib.request import urlopen, Request
 from urllib.error import URLError, HTTPError
 
+from dotenv import load_dotenv
 from flask import Flask, render_template, request, jsonify, send_from_directory
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+load_dotenv(os.path.join(BASE_DIR, ".env"))
 
-# --- Config (variables de entorno o admin_config.json local) ---
+# --- Config (variables de entorno, .env local o admin_config.json heredado) ---
 def _load_local_config():
     path = os.path.join(BASE_DIR, "admin_config.json")
     if os.path.exists(path):
