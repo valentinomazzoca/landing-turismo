@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin | Turismo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Fraunces:opsz,wght@9..144,600;9..144,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --ink: #1a2e2a;
+      --muted: #5f7a72;
+      --line: #d9e7e1;
+      --bg: #f4f8f6;
+      --surface: #ffffff;
+      --brand: #0f766e;
+      --brand-dark: #0b5f59;
+      --brand-soft: #e7f3f1;
+      --danger: #b91c1c;
+      --danger-soft: #fdecec;
+      --ok: #166534;
+      --ok-soft: #ecfdf3;
+      --radius: 14px;
+      --shadow: 0 8px 28px rgba(26,46,42,.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "DM Sans", system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+      background: linear-gradient(180deg, #eef6f3 0%, var(--bg) 220px);
+      min-height: 100vh;
+    }
+    .wrap { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+    .topbar {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 16px; margin-bottom: 24px; flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge {
+      width: 42px; height: 42px; border-radius: 12px; background: var(--brand);
+      color: #fff; display: grid; place-items: center; font-weight: 700;
+    }
+    h1 { font-family: "Fraunces", Georgia, serif; font-size: 28px; margin: 0; line-height: 1.1; }
+    .subtitle { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--line);
+      border-radius: var(--radius); box-shadow: var(--shadow);
+    }
+    .login-card { max-width: 440px; margin: 56px auto; padding: 28px; }
+    .login-card h2 { margin: 0 0 6px; font-size: 22px; font-family: "Fraunces", Georgia, serif; }
+    .login-card p { margin: 0 0 20px; color: var(--muted); font-size: 14px; }
+    label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: #2f4a44; }
+    input[type="text"], input[type="password"], input[type="number"], textarea, select {
+      width: 100%; padding: 11px 13px; border: 1px solid #cfe0d9; border-radius: 10px;
+      font: inherit; font-size: 14px; color: var(--ink); background: #fbfefd;
+      outline: none; transition: border-color .15s, box-shadow .15s;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: #7fc4ba; box-shadow: 0 0 0 3px rgba(15,118,110,.08);
+    }
+    textarea { min-height: 90px; resize: vertical; }
+    .field { margin-bottom: 14px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 11px 18px; border-radius: 10px; border: 1px solid transparent;
+      font: inherit; font-size: 14px; font-weight: 600; cursor: pointer;
+      transition: background .15s, transform .02s;
+    }
+    .btn:active { transform: translateY(1px); }
+    .btn-primary { background: var(--brand); color: #fff; }
+    .btn-primary:hover { background: var(--brand-dark); }
+    .btn-secondary { background: #fff; color: var(--ink); border-color: #cfe0d9; }
+    .btn-secondary:hover { background: #f7fbfa; }
+    .btn-ghost { background: transparent; color: var(--muted); padding: 8px 10px; }
+    .btn-ghost:hover { background: #f0f6f4; color: var(--ink); }
+    .btn-danger { background: var(--danger-soft); color: var(--danger); border-color: #f2caca; }
+    .btn-sm { padding: 8px 12px; font-size: 13px; }
+    .btn-block { width: 100%; }
+    .msg {
+      padding: 11px 13px; border-radius: 10px; font-size: 14px; margin-bottom: 14px;
+      border: 1px solid transparent;
+    }
+    .msg-error { background: var(--danger-soft); color: #991b1b; border-color: #f2caca; }
+    .msg-ok { background: var(--ok-soft); color: var(--ok); border-color: #bbe7ca; }
+    .msg-info { background: #eff6ff; color: #1e40af; border-color: #bfdbfe; }
+    .hidden { display: none !important; }
+
+    /* Panel */
+    .panel-head {
+      display: flex; align-items: flex-start; justify-content: space-between;
+      gap: 16px; margin-bottom: 18px; flex-wrap: wrap;
+    }
+    .panel-head h2 { margin: 0; font-size: 20px; font-family: "Fraunces", Georgia, serif; }
+    .panel-head p { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 760px; }
+    th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #e6efec; vertical-align: middle; font-size: 14px; }
+    th { font-size: 12px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 700; }
+    tr:hover td { background: #fafdfc; }
+    .thumb {
+      width: 56px; height: 42px; object-fit: cover; border-radius: 8px;
+      background: #e8efed; border: 1px solid #dbe8e4; display: block;
+    }
+    .name-cell { font-weight: 600; color: var(--ink); }
+    .desc-cell { color: var(--muted); max-width: 280px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pill {
+      display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; border: 1px solid transparent;
+    }
+    .pill-on { background: #e9f8ef; color: #166534; border-color: #ccebd7; }
+    .pill-off { background: #f6f6f6; color: #666; border-color: #e2e2e2; }
+    .actions { display: flex; gap: 6px; }
+    .empty { padding: 28px 16px; text-align: center; color: var(--muted); }
+
+    /* Modal */
+    .modal { position: fixed; inset: 0; display: none; z-index: 50; }
+    .modal.is-open { display: block; }
+    .modal-backdrop { position: absolute; inset: 0; background: rgba(20,35,32,.42); }
+    .modal-panel {
+      position: relative; max-width: 760px; margin: 24px auto; background: #fff;
+      border-radius: 18px; box-shadow: 0 20px 60px rgba(0,0,0,.2);
+      max-height: calc(100vh - 48px); overflow: auto;
+    }
+    .modal-header {
+      padding: 20px 22px 0; display: flex; justify-content: space-between; gap: 16px; align-items: flex-start;
+      position: sticky; top: 0; background: #fff; border-radius: 18px 18px 0 0; z-index: 2;
+    }
+    .modal-header h3 { margin: 0; font-size: 22px; font-family: "Fraunces", Georgia, serif; }
+    .modal-header p { margin: 4px 0 0; color: var(--muted); font-size: 13px; }
+    .modal-body { padding: 18px 22px 24px; }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .form-grid .span-2 { grid-column: span 2; }
+    .image-previews { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+    .image-preview-item {
+      position: relative; width: 118px; height: 88px; overflow: hidden;
+      border: 1px solid #dbe8e4; border-radius: 10px; background: #eef4f2;
+    }
+    .image-preview-item img { width: 100%; height: 100%; object-fit: cover; }
+    .image-cover-label {
+      position: absolute; left: 5px; bottom: 5px; padding: 2px 6px;
+      border-radius: 5px; background: rgba(15, 118, 110, .9); color: #fff; font-size: 10px;
+    }
+    .image-remove {
+      position: absolute; top: 4px; right: 4px; padding: 3px 6px;
+      border: 0; border-radius: 5px; background: rgba(255, 255, 255, .94);
+      color: #991b1b; font-size: 11px; cursor: pointer;
+    }
+    .image-url-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+    .image-url-row input { flex: 1; min-width: 0; }
+    .branding-card { padding: 18px; margin-bottom: 16px; }
+    .branding-card h3 { margin: 0; font-size: 18px; }
+    .branding-card p { margin: 4px 0 12px; }
+    .branding-controls { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .site-logo-preview {
+      width: 180px; height: 72px; padding: 8px; object-fit: contain;
+      border: 1px solid #dbe8e4; border-radius: 10px; background: #f7fbfa;
+    }
+    .site-logo-preview[hidden] { display: none; }
+    .logo-empty { color: var(--muted); font-size: 13px; }
+    .logo-empty[hidden] { display: none; }
+    .branding-card .help { margin-bottom: 0; }
+    .help { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.4; }
+    .divider { height: 1px; background: #e8efec; margin: 18px 0; }
+    .modal-footer { display: flex; gap: 10px; justify-content: flex-end; padding-top: 10px; flex-wrap: wrap; }
+    .status-bar { margin-top: 10px; }
+
+    @media (max-width: 720px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .form-grid .span-2 { grid-column: span 1; }
+      .modal-panel { margin: 10px; max-height: calc(100vh - 20px); }
+      .modal-header, .modal-body { padding-left: 16px; padding-right: 16px; }
+      th:nth-child(4), td:nth-child(4) { display: none; } /* hide desc on small */
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-badge">T</div>
+        <div>
+          <h1>Panel de administracion</h1>
+          <p class="subtitle">Gestiona las actividades que se muestran en la web.</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <a class="btn btn-secondary btn-sm" href="/" target="_blank">Ver sitio</a>
+        <button id="btn-logout" class="btn btn-ghost btn-sm hidden" type="button">Cerrar sesion</button>
+      </div>
+    </div>
+
+    <!-- Login -->
+    <div id="login-view" class="card login-card">
+      <h2>Ingreso</h2>
+      <p>Ingresa la contrasena de administrador para continuar.</p>
+      <div id="login-msg" class="msg msg-error hidden"></div>
+      <form id="login-form">
+        <div class="field">
+          <label for="password">Contrasena</label>
+          <input type="password" id="password" autocomplete="current-password" required placeholder="Tu contrasena">
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Entrar</button>
+      </form>
+      <p class="help" style="margin-top:14px;">La contrasena se valida en el servidor al guardar cambios.</p>
+    </div>
+
+    <!-- Panel -->
+    <div id="panel-view" class="hidden">
+      <div class="panel-head">
+        <div>
+          <h2>Actividades</h2>
+          <p id="panel-sub">Cargando...</p>
+        </div>
+        <div class="toolbar">
+          <button id="btn-refresh" class="btn btn-secondary btn-sm" type="button">Actualizar</button>
+          <button id="btn-new" class="btn btn-primary btn-sm" type="button">+ Nueva actividad</button>
+        </div>
+      </div>
+
+      <div id="panel-msg" class="msg hidden"></div>
+
+      <section class="card branding-card" aria-labelledby="logo-heading">
+        <h3 id="logo-heading">Logo del sitio</h3>
+        <p class="help">El logo reemplaza el ícono y el nombre del encabezado público.</p>
+        <div class="branding-controls">
+          <img id="site-logo-preview" class="site-logo-preview" alt="Vista previa del logo" hidden>
+          <span id="logo-empty" class="logo-empty">Todavía no hay un logo cargado.</span>
+          <div class="toolbar">
+            <button id="btn-logo-upload" class="btn btn-secondary btn-sm" type="button">Subir logo</button>
+            <button id="btn-logo-clear" class="btn btn-ghost btn-sm" type="button">Quitar logo</button>
+            <button id="btn-logo-save" class="btn btn-primary btn-sm" type="button">Guardar logo</button>
+          </div>
+        </div>
+        <div id="logo-msg" class="msg hidden" aria-live="polite"></div>
+        <p class="help">La imagen se sube a Cloudinary y su URL se guarda en la configuración compartida del sitio.</p>
+      </section>
+
+      <div class="card">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Foto</th>
+                <th>Actividad</th>
+                <th>Precio</th>
+                <th>Descripcion</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+              </tr>
+            </thead>
+            <tbody id="rows">
+              <tr><td colspan="6" class="empty">Cargando actividades...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal editor -->
+  <div class="modal" id="modal" aria-hidden="true">
+    <div class="modal-backdrop" id="modal-backdrop"></div>
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div>
+          <h3 id="modal-title">Editar actividad</h3>
+          <p id="modal-sub">Completa los datos y guarda los cambios.</p>
+        </div>
+        <button type="button" class="btn btn-ghost" id="modal-close" aria-label="Cerrar">Cerrar</button>
+      </div>
+      <div class="modal-body">
+        <div id="form-msg" class="msg hidden"></div>
+        <form id="activity-form">
+          <input type="hidden" id="f-row-index">
+          <input type="hidden" id="f-action">
+
+          <div class="form-grid">
+            <div class="field span-2">
+              <label for="f-actividad">Nombre (ES) *</label>
+              <input type="text" id="f-actividad" required placeholder="Ej: Rafting 6 km">
+            </div>
+
+            <div class="field span-2">
+              <label for="f-descripcion">Descripcion (ES)</label>
+              <textarea id="f-descripcion" placeholder="Describe la experiencia..."></textarea>
+            </div>
+
+            <div class="field">
+              <label for="f-actividad-en">Nombre (EN)</label>
+              <input type="text" id="f-actividad-en" placeholder="Ej: 6 km Rafting">
+            </div>
+
+            <div class="field">
+              <label for="f-descripcion-en">Descripcion (EN)</label>
+              <textarea id="f-descripcion-en" placeholder="English description..." style="min-height:90px;"></textarea>
+            </div>
+
+            <div class="field">
+              <label for="f-duracion">Duracion</label>
+              <input type="text" id="f-duracion" placeholder="Ej: 2 horas">
+            </div>
+
+            <div class="field">
+              <label for="f-precio">Precio (por persona)</label>
+              <input type="number" id="f-precio" min="0" step="1" placeholder="Ej: 35000">
+            </div>
+
+            <div class="field span-2">
+              <label for="f-horarios">Horarios disponibles (separados por coma)</label>
+              <input type="text" id="f-horarios" placeholder="09:00, 11:00, 14:00, 16:00">
+              <p class="help">Usa comas para separar los horarios.</p>
+            </div>
+
+            <div class="field">
+              <label for="f-activa">Estado</label>
+              <select id="f-activa">
+                <option value="SI">Visible (activa)</option>
+                <option value="NO">Oculta (pausada)</option>
+              </select>
+            </div>
+
+            <div class="field span-2">
+              <label>Fotos de la actividad</label>
+              <div id="image-previews" class="image-previews" aria-live="polite"></div>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-upload">Subir fotos</button>
+              <div class="image-url-row">
+                <input type="url" id="f-image-url" placeholder="Pegar URL de una imagen">
+                <button type="button" class="btn btn-secondary btn-sm" id="btn-add-image">Agregar URL</button>
+              </div>
+              <p class="help">Puedes subir varias fotos con Cloudinary o agregar URLs. La primera imagen se usa como portada.</p>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" id="btn-cancel">Cancelar</button>
+            <button type="submit" class="btn btn-primary" id="btn-save">Guardar cambios</button>
+          </div>
+          <div id="save-status" class="status-bar"></div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://upload-widget.cloudinary.com/global/all.js"></script>
+  <script>
+    // Config inyectada por Flask
+    const CLOUDINARY_CLOUD_NAME = {{ cloudinary_cloud_name|tojson }};
+    const CLOUDINARY_UPLOAD_PRESET = {{ cloudinary_upload_preset|tojson }};
+
+    // Estado
+    let adminPassword = "";
+    let activities = [];
+    let activityImages = [];
+    let siteLogoUrl = "";
+
+    // Elementos
+    const loginView = document.getElementById("login-view");
+    const panelView = document.getElementById("panel-view");
+    const loginForm = document.getElementById("login-form");
+    const loginMsg = document.getElementById("login-msg");
+    const panelMsg = document.getElementById("panel-msg");
+    const rowsEl = document.getElementById("rows");
+    const panelSub = document.getElementById("panel-sub");
+    const modal = document.getElementById("modal");
+    const form = document.getElementById("activity-form");
+    const formMsg = document.getElementById("form-msg");
+    const saveStatus = document.getElementById("save-status");
+    const logoPreview = document.getElementById("site-logo-preview");
+    const logoEmpty = document.getElementById("logo-empty");
+    const logoMsg = document.getElementById("logo-msg");
+
+    // ---------- Utilidades ----------
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function showMsg(el, text, type) {
+      el.className = "msg msg-" + type;
+      el.textContent = text;
+      el.classList.remove("hidden");
+    }
+    function hideMsg(el) { el.classList.add("hidden"); el.textContent = ""; }
+
+    function normalizeActive(v) {
+      return String(v || "").trim().toLowerCase() === "si" ? "SI" : "NO";
+    }
+
+    function toWebpUrl(url) {
+      if (!url) return url;
+      // Transforma URLs de Cloudinary a webp optimizado
+      const marker = "/upload/";
+      if (url.includes("res.cloudinary.com") && url.includes(marker)) {
+        // Evitar duplicar transformacion
+        const after = url.split(marker)[1] || "";
+        if (/^f_|^q_|^w_|^c_|^ar_/.test(after)) return url; // ya tiene transformacion
+        return url.replace(marker, marker + "f_webp,q_auto,w_1000/");
+      }
+      return url;
+    }
+
+    function placeholderImg(name) {
+      const safe = (name || "Actividad").slice(0, 30);
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300">
+        <rect width="100%" height="100%" fill="#dbeae6"/>
+        <text x="50%" y="52%" dominant-baseline="middle" text-anchor="middle"
+          font-family="Arial,sans-serif" font-size="22" fill="#5f7a72">${safe.replace(/&/g,"&amp;").replace(/</g,"&lt;")}</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(svg);
+    }
+
+    // ---------- Auth (gate UI) ----------
+    loginForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideMsg(loginMsg);
+      const pw = document.getElementById("password").value;
+      if (!pw) {
+        showMsg(loginMsg, "Ingresa la contrasena.", "error");
+        return;
+      }
+      adminPassword = pw;
+      loginView.classList.add("hidden");
+      panelView.classList.remove("hidden");
+      document.getElementById("btn-logout").classList.remove("hidden");
+      await Promise.all([loadActivities(), loadSiteLogo()]);
+    });
+
+    document.getElementById("btn-logout").addEventListener("click", () => {
+      adminPassword = "";
+      activities = [];
+      siteLogoUrl = "";
+      renderLogoPreview();
+      hideMsg(logoMsg);
+      panelView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+      document.getElementById("btn-logout").classList.add("hidden");
+      document.getElementById("password").value = "";
+      rowsEl.innerHTML = '<tr><td colspan="6" class="empty">Ingresa para ver las actividades.</td></tr>';
+      hideMsg(panelMsg);
+    });
+
+    function renderLogoPreview() {
+      if (!siteLogoUrl) {
+        logoPreview.removeAttribute("src");
+        logoPreview.hidden = true;
+        logoEmpty.hidden = false;
+        return;
+      }
+      logoPreview.src = siteLogoUrl;
+      logoPreview.hidden = false;
+      logoEmpty.hidden = true;
+      logoPreview.onerror = () => {
+        logoPreview.hidden = true;
+        logoEmpty.hidden = false;
+        showMsg(logoMsg, "No se pudo cargar la imagen del logo.", "error");
+      };
+    }
+
+    async function loadSiteLogo() {
+      try {
+        const res = await fetch("/api/logo", { cache: "no-store" });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "No se pudo leer la configuracion del sitio.");
+        siteLogoUrl = (data.logo_url || "").trim();
+        renderLogoPreview();
+        if (!siteLogoUrl) hideMsg(logoMsg);
+      } catch (err) {
+        console.error(err);
+        showMsg(logoMsg, "No se pudo cargar el logo guardado: " + (err.message || err), "error");
+      }
+    }
+
+    let logoCloudinaryWidget = null;
+    function getLogoCloudinaryWidget() {
+      if (logoCloudinaryWidget) return logoCloudinaryWidget;
+      if (!window.cloudinary) {
+        showMsg(logoMsg, "No se pudo cargar el widget de Cloudinary.", "error");
+        return null;
+      }
+      if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
+        showMsg(logoMsg, "Falta configurar Cloudinary en el servidor.", "error");
+        return null;
+      }
+      logoCloudinaryWidget = window.cloudinary.createUploadWidget(
+        {
+          cloudName: CLOUDINARY_CLOUD_NAME,
+          uploadPreset: CLOUDINARY_UPLOAD_PRESET,
+          sources: ["local", "camera", "url"],
+          multiple: false,
+          maxFiles: 1,
+          clientAllowedFormats: ["jpg", "jpeg", "png", "webp", "heic"],
+          maxFileSize: 10000000,
+          folder: "turismo/logo",
+          language: "es",
+        },
+        (error, result) => {
+          if (error) {
+            console.error("Cloudinary logo upload error:", error);
+            showMsg(logoMsg, "Error al subir el logo: " + (error.message || "revisa la configuracion de Cloudinary"), "error");
+            return;
+          }
+          if (result && result.event === "success" && result.info && result.info.secure_url) {
+            siteLogoUrl = toWebpUrl(result.info.secure_url);
+            renderLogoPreview();
+            showMsg(logoMsg, "Logo cargado. Presiona Guardar logo para publicarlo.", "ok");
+          }
+        }
+      );
+      return logoCloudinaryWidget;
+    }
+
+    document.getElementById("btn-logo-upload").addEventListener("click", () => {
+      hideMsg(logoMsg);
+      const widget = getLogoCloudinaryWidget();
+      if (widget) widget.open();
+    });
+
+    document.getElementById("btn-logo-clear").addEventListener("click", () => {
+      siteLogoUrl = "";
+      renderLogoPreview();
+      showMsg(logoMsg, "Logo quitado de la vista previa. Guarda para confirmar el cambio.", "info");
+    });
+
+    document.getElementById("btn-logo-save").addEventListener("click", async (event) => {
+      const button = event.currentTarget;
+      button.disabled = true;
+      button.textContent = "Guardando...";
+      try {
+        const res = await fetch("/api/guardar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: adminPassword, action: "set_logo", logo_url: siteLogoUrl }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) throw new Error(data.error || "No se pudo guardar el logo.");
+        showMsg(logoMsg, "Logo guardado correctamente.", "ok");
+      } catch (err) {
+        console.error(err);
+        showMsg(logoMsg, "Error al guardar el logo: " + (err.message || err), "error");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Guardar logo";
+      }
+    });
+
+    // ---------- Carga de actividades ----------
+    async function loadActivities() {
+      hideMsg(panelMsg);
+      panelSub.textContent = "Cargando actividades...";
+      rowsEl.innerHTML = '<tr><td colspan="6" class="empty">Cargando...</td></tr>';
+      try {
+        const res = await fetch("/api/actividades", { cache: "no-store" });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Error al cargar");
+        activities = data.rows || [];
+        renderTable();
+        panelSub.textContent = activities.length + " actividad(es) en la planilla (visibles y pausadas).";
+      } catch (err) {
+        console.error(err);
+        panelSub.textContent = "No se pudieron cargar las actividades.";
+        rowsEl.innerHTML = '<tr><td colspan="6" class="empty">Error al cargar. Revisa la configuracion del servidor.</td></tr>';
+        showMsg(panelMsg, "Error: " + (err.message || err), "error");
+      }
+    }
+
+    function renderTable() {
+      if (!activities.length) {
+        rowsEl.innerHTML = '<tr><td colspan="6" class="empty">No hay actividades en la planilla. Crea la primera.</td></tr>';
+        return;
+      }
+      rowsEl.innerHTML = activities.map((a, idx) => {
+        const activa = normalizeActive(a.activa);
+        const img = getActivityImages(a)[0] || placeholderImg(a.actividad);
+        const precio = a.precio ? "$" + Number(a.precio).toLocaleString("es-AR") : "-";
+        const desc = a.descripcion || "";
+        return `
+          <tr>
+            <td><img class="thumb" src="${esc(img)}" alt="" onerror="this.src='${esc(placeholderImg(a.actividad))}';this.onerror=null;"></td>
+            <td class="name-cell">${esc(a.actividad || "(sin nombre)")}</td>
+            <td>${esc(precio)}</td>
+            <td class="desc-cell" title="${esc(desc)}">${esc(desc)}</td>
+            <td>
+              <span class="pill ${activa === "SI" ? "pill-on" : "pill-off"}">
+                ${activa === "SI" ? "Visible" : "Oculta"}
+              </span>
+            </td>
+            <td class="actions">
+              <button class="btn btn-secondary btn-sm" data-edit="${idx}">Editar</button>
+              <button class="btn btn-danger btn-sm" data-delete="${idx}" type="button">Eliminar</button>
+            </td>
+          </tr>`;
+      }).join("");
+
+      rowsEl.querySelectorAll("[data-edit]").forEach(btn => {
+        btn.addEventListener("click", () => openEditor(activities[Number(btn.dataset.edit)]));
+      });
+      rowsEl.querySelectorAll("[data-delete]").forEach(btn => {
+        btn.addEventListener("click", () => deleteActivity(activities[Number(btn.dataset.delete)], btn));
+      });
+    }
+
+    document.getElementById("btn-refresh").addEventListener("click", loadActivities);
+
+    async function deleteActivity(activity, button) {
+      if (!activity || !window.confirm(`¿Eliminar la actividad "${activity.actividad || "(sin nombre)"}"? Esta accion no se puede deshacer.`)) {
+        return;
+      }
+
+      button.disabled = true;
+      button.textContent = "Eliminando...";
+      try {
+        const res = await fetch("/api/guardar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            password: adminPassword,
+            action: "delete",
+            row_index: Number(activity._row_index),
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "No se pudo eliminar la actividad.");
+        }
+        await loadActivities();
+        showMsg(panelMsg, "Actividad eliminada correctamente.", "ok");
+      } catch (err) {
+        console.error(err);
+        showMsg(panelMsg, "Error al eliminar: " + (err.message || err), "error");
+        button.disabled = false;
+        button.textContent = "Eliminar";
+      }
+    }
+
+    // ---------- Modal / editor ----------
+    function openEditor(activity) {
+      hideMsg(formMsg);
+      saveStatus.innerHTML = "";
+      const isNew = !activity;
+      document.getElementById("modal-title").textContent = isNew ? "Nueva actividad" : "Editar actividad";
+      document.getElementById("modal-sub").textContent = isNew
+        ? "Completa los datos para crear una nueva actividad."
+        : "Modifica los datos y guarda los cambios.";
+      document.getElementById("f-action").value = isNew ? "create" : "update";
+      document.getElementById("f-row-index").value = isNew ? "" : (activity._row_index || "");
+
+      document.getElementById("f-actividad").value = activity?.actividad || "";
+      document.getElementById("f-descripcion").value = activity?.descripcion || "";
+      document.getElementById("f-actividad-en").value = activity?.actividad_en || "";
+      document.getElementById("f-descripcion-en").value = activity?.descripcion_en || "";
+      document.getElementById("f-duracion").value = activity?.duracion || "";
+      document.getElementById("f-precio").value = activity?.precio || "";
+      document.getElementById("f-horarios").value = activity?.horarios_disponibles || "";
+      document.getElementById("f-activa").value = normalizeActive(activity?.activa || "SI");
+      activityImages = activity ? getActivityImages(activity) : [];
+      renderImagePreviews();
+
+      modal.classList.add("is-open");
+      modal.setAttribute("aria-hidden", "false");
+      document.body.style.overflow = "hidden";
+    }
+
+    function closeEditor() {
+      modal.classList.remove("is-open");
+      modal.setAttribute("aria-hidden", "true");
+      document.body.style.overflow = "";
+    }
+
+    document.getElementById("btn-new").addEventListener("click", () => openEditor(null));
+    document.getElementById("modal-close").addEventListener("click", closeEditor);
+    document.getElementById("btn-cancel").addEventListener("click", closeEditor);
+    document.getElementById("modal-backdrop").addEventListener("click", closeEditor);
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("is-open")) closeEditor();
+    });
+
+    // ---------- Imagen / Cloudinary ----------
+    const imagePreviews = document.getElementById("image-previews");
+    const imageUrlInput = document.getElementById("f-image-url");
+
+    function getActivityImages(activity) {
+      let images = [];
+      if (Array.isArray(activity?.imagenes)) {
+        images = activity.imagenes;
+      } else if (typeof activity?.imagenes === "string" && activity.imagenes.trim()) {
+        try {
+          const parsed = JSON.parse(activity.imagenes);
+          if (Array.isArray(parsed)) images = parsed;
+        } catch (error) {
+          console.warn("No se pudo interpretar el campo imagenes; se usara imagen_url.", error);
+        }
+      }
+      images = images.filter(url => typeof url === "string" && url.trim());
+      if (!images.length && activity?.imagen_url) images = [activity.imagen_url];
+      return images;
+    }
+
+    function renderImagePreviews() {
+      imagePreviews.innerHTML = activityImages.map((url, index) => `
+        <div class="image-preview-item">
+          <img src="${esc(url)}" alt="Foto ${index + 1}" onerror="this.src='${esc(placeholderImg("Imagen"))}';this.onerror=null;">
+          ${index === 0 ? '<span class="image-cover-label">Portada</span>' : ""}
+          <button type="button" class="image-remove" data-remove-image="${index}" aria-label="Quitar foto ${index + 1}">Quitar</button>
+        </div>
+      `).join("");
+      imagePreviews.querySelectorAll("[data-remove-image]").forEach(button => {
+        button.addEventListener("click", () => {
+          activityImages.splice(Number(button.dataset.removeImage), 1);
+          renderImagePreviews();
+        });
+      });
+    }
+
+    function addActivityImage(url) {
+      const cleanUrl = url.trim();
+      let parsedUrl;
+      try {
+        parsedUrl = new URL(cleanUrl);
+      } catch {
+        showMsg(formMsg, "Ingresa una URL valida para la imagen.", "error");
+        return false;
+      }
+      if (!["http:", "https:"].includes(parsedUrl.protocol)) {
+        showMsg(formMsg, "La URL de la imagen debe comenzar con http:// o https://.", "error");
+        return false;
+      }
+      if (activityImages.includes(cleanUrl)) {
+        showMsg(formMsg, "Esa imagen ya esta agregada.", "info");
+        return false;
+      }
+      activityImages.push(cleanUrl);
+      renderImagePreviews();
+      return true;
+    }
+
+    document.getElementById("btn-add-image").addEventListener("click", () => {
+      if (addActivityImage(imageUrlInput.value)) {
+        imageUrlInput.value = "";
+        hideMsg(formMsg);
+      }
+    });
+
+    let cloudinaryWidget = null;
+    function getCloudinaryWidget() {
+      if (cloudinaryWidget) return cloudinaryWidget;
+      if (!window.cloudinary) {
+        showMsg(formMsg, "No se pudo cargar el widget de Cloudinary.", "error");
+        return null;
+      }
+      if (!CLOUDINARY_CLOUD_NAME || !CLOUDINARY_UPLOAD_PRESET) {
+        showMsg(formMsg, "Falta configurar CLOUDINARY_CLOUD_NAME y CLOUDINARY_UPLOAD_PRESET en el servidor.", "error");
+        return null;
+      }
+      cloudinaryWidget = window.cloudinary.createUploadWidget(
+        {
+          cloudName: CLOUDINARY_CLOUD_NAME,
+          uploadPreset: CLOUDINARY_UPLOAD_PRESET,
+          sources: ["local", "camera", "url"],
+          multiple: true,
+          clientAllowedFormats: ["jpg", "jpeg", "png", "webp", "heic"],
+          maxFileSize: 10000000,
+          folder: "turismo/actividades",
+          language: "es",
+          text: { es: { or: "o", menu: { files: "Mis archivos", camera: "Camara" } } },
+          styles: {
+            palette: {
+              window: "#FFFFFF",
+              sourceBg: "#F4F8F6",
+              windowBorder: "#90A0A0",
+              tabIcon: "#0F766E",
+              inactiveTabIcon: "#69778A",
+              menuIcons: "#0F766E",
+              link: "#0F766E",
+              action: "#0F766E",
+              inProgress: "#0F766E",
+              complete: "#1E8E5A",
+              error: "#C0392B",
+              textDark: "#1A2E2A",
+              textLight: "#FFFFFF"
+            }
+          }
+        },
+        (error, result) => {
+          if (error) {
+            console.error("Cloudinary error:", error);
+            showMsg(formMsg, "Error al subir la imagen: " + (error.message || "revisa la configuracion de Cloudinary"), "error");
+            return;
+          }
+          if (result && result.event === "success") {
+            const secureUrl = result.info && result.info.secure_url;
+            if (secureUrl) {
+              const optimized = toWebpUrl(secureUrl);
+              if (addActivityImage(optimized)) {
+                hideMsg(formMsg);
+                showMsg(formMsg, "Imagen agregada correctamente.", "ok");
+              }
+            }
+          }
+        }
+      );
+      return cloudinaryWidget;
+    }
+
+    document.getElementById("btn-upload").addEventListener("click", () => {
+      hideMsg(formMsg);
+      const w = getCloudinaryWidget();
+      if (w) w.open();
+    });
+
+    // ---------- Guardar ----------
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      hideMsg(formMsg);
+      saveStatus.innerHTML = "";
+
+      const action = document.getElementById("f-action").value;
+      const rowIndexRaw = document.getElementById("f-row-index").value;
+      const row_index = rowIndexRaw ? Number(rowIndexRaw) : null;
+
+      const actividad = {
+        actividad: document.getElementById("f-actividad").value.trim(),
+        descripcion: document.getElementById("f-descripcion").value.trim(),
+        actividad_en: document.getElementById("f-actividad-en").value.trim(),
+        descripcion_en: document.getElementById("f-descripcion-en").value.trim(),
+        duracion: document.getElementById("f-duracion").value.trim(),
+        horarios_disponibles: document.getElementById("f-horarios").value.trim(),
+        precio: document.getElementById("f-precio").value.trim(),
+        imagen_url: activityImages[0] || "",
+        imagenes: JSON.stringify(activityImages),
+        activa: document.getElementById("f-activa").value,
+      };
+
+      if (!actividad.actividad) {
+        showMsg(formMsg, "El nombre de la actividad es obligatorio.", "error");
+        return;
+      }
+
+      const btnSave = document.getElementById("btn-save");
+      btnSave.disabled = true;
+      btnSave.textContent = "Guardando...";
+
+      try {
+        const res = await fetch("/api/guardar", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: adminPassword, action, row_index, actividad }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          throw new Error(data.error || "No se pudo guardar");
+        }
+        showMsg(formMsg, "Actividad guardada correctamente.", "ok");
+        await loadActivities();
+        setTimeout(() => { closeEditor(); }, 700);
+      } catch (err) {
+        console.error(err);
+        showMsg(formMsg, "Error al guardar: " + (err.message || err), "error");
+      } finally {
+        btnSave.disabled = false;
+        btnSave.textContent = "Guardar cambios";
+      }
+    });
+  </script>
+</body>
+</html>

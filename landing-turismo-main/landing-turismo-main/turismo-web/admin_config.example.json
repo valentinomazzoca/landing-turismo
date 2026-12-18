@@ -1,0 +1,7 @@
+{
+  "ADMIN_PASSWORD": "replace-with-a-long-random-password",
+  "APPS_SCRIPT_URL": "https://script.google.com/macros/s/REPLACE_WITH_DEPLOYMENT_ID/exec",
+  "SHEET_CSV_URL": "https://docs.google.com/spreadsheets/d/e/REPLACE_WITH_PUBLISHED_ID/pub?output=csv",
+  "CLOUDINARY_CLOUD_NAME": "replace-with-cloud-name",
+  "CLOUDINARY_UPLOAD_PRESET": "replace-with-unsigned-upload-preset"
+}
