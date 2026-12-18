@@ -1,0 +1,7 @@
+{
+  "ADMIN_PASSWORD": "valen123",
+  "APPS_SCRIPT_URL": "https://script.google.com/macros/s/AKfycbxrYMfwMUndDwP9EJSKEMx71dZAn2RcN8E1kiRVAFCNMKDkd2TSh_8mIir1F-Op4iaOBQ/exec",
+  "SHEET_CSV_URL": "https://docs.google.com/spreadsheets/d/e/TU_ID/pub?output=csv",
+  "CLOUDINARY_CLOUD_NAME": "y3i3lpgi",
+  "CLOUDINARY_UPLOAD_PRESET": "neqqsbh3"
+}
